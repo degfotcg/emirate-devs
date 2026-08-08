@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { inquirySchema, InquiryFormData } from '../types/inquiry';
 import { sendInquiryAction, ActionResponse } from '../actions/send-inquiry';
-import { CheckCircle2, AlertCircle, ArrowRight, ArrowLeft, Send, Sparkles, User, Mail, Building, Laptop, Smartphone, Server, Cpu, DollarSign, Clock, ShieldCheck, Check, Copy } from 'lucide-react';
+import { CheckCircle2, AlertCircle, ArrowRight, ArrowLeft, Send, Sparkles, User, Mail, Building, Laptop, Smartphone, Server, Cpu, DollarSign, Clock, ShieldCheck, Check, Copy, Eye } from 'lucide-react';
 
 interface InquiryFormProps {
   prefilledScope?: {
@@ -14,11 +14,17 @@ interface InquiryFormProps {
   onOpenSupabaseModal?: () => void;
 }
 
-export const InquiryForm: React.FC<InquiryFormProps> = ({ prefilledScope, onOpenSupabaseModal }) => {
+export const InquiryForm: React.FC<InquiryFormProps> = ({ prefilledScope }) => {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionResult, setSubmissionResult] = useState<ActionResponse | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
+
+  // Confirmation preview toggle for testing/viewing layout
+  const [previewConfirmationMode, setPreviewConfirmationMode] = useState(false);
+
+  const confirmationTitle = 'Inquiry Successfully Received!';
+  const confirmationMessage = 'Thank you for reaching out! Your project inquiry has been successfully submitted. Emirate Devs will review your technical requirements and reply within 24 hours with a detailed estimate.';
 
   const {
     register,
@@ -121,7 +127,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ prefilledScope, onOpen
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-12">
+        <div className="text-center max-w-2xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-mono text-blue-400 mb-3">
             <Send className="w-3.5 h-3.5" />
             Project & Hiring Inquiries
@@ -132,13 +138,29 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ prefilledScope, onOpen
           <p className="mt-2 text-slate-400 text-sm">
             Fill out the 4-step scope questionnaire below for a guaranteed 24-hour response with a technical proposal & project estimate.
           </p>
+
+          {/* Toggle Live Preview of Confirmation Screen */}
+          <div className="mt-4 flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setPreviewConfirmationMode(!previewConfirmationMode)}
+              className={`px-4 py-2 rounded-xl text-xs font-mono font-bold transition-all flex items-center gap-2 border shadow-lg ${
+                previewConfirmationMode
+                  ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                  : 'bg-slate-900/90 hover:bg-slate-800 border-slate-800 text-cyan-400'
+              }`}
+            >
+              <Eye className="w-4 h-4 text-cyan-400" />
+              {previewConfirmationMode ? '← Back to Questionnaire Form' : '👁️ Preview Confirmation Screen'}
+            </button>
+          </div>
         </div>
 
         {/* Card Container */}
         <div className="rounded-3xl bg-slate-900/80 border border-slate-800 shadow-2xl overflow-hidden backdrop-blur-xl">
           
           {/* Step Progress Bar Header */}
-          {!submissionResult?.success && (
+          {(!submissionResult?.success && !previewConfirmationMode) && (
             <div className="bg-slate-950/80 border-b border-slate-800 p-6">
               <div className="flex items-center justify-between mb-4 text-xs font-mono">
                 <span className="text-blue-400 font-semibold">
@@ -186,84 +208,55 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({ prefilledScope, onOpen
           {/* Form Content */}
           <div className="p-6 sm:p-10">
             
-            {submissionResult?.success ? (
+            {(submissionResult?.success || previewConfirmationMode) ? (
               /* Success Confirmation Screen */
               <div className="text-center space-y-6 py-6 animate-in fade-in zoom-in-95 duration-300">
                 <div className="w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-center mx-auto text-emerald-400">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center justify-center gap-2">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-center">
                     <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-mono text-xs font-semibold border border-emerald-500/20">
-                      Ref #: {submissionResult.submissionId}
+                      Ref #: {submissionResult?.submissionId || 'INQ-SAMPLE-99'}
                     </span>
-                    {submissionResult.savedToSupabase ? (
-                      <span className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 font-mono text-xs font-semibold border border-blue-500/20 flex items-center gap-1">
-                        <Check className="w-3 h-3" /> Supabase DB Synced
-                      </span>
-                    ) : (
-                      <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 font-mono text-xs font-semibold border border-amber-500/20">
-                        Saved to Local Storage
-                      </span>
-                    )}
                   </div>
-                  <h3 className="text-2xl font-bold text-white">Inquiry Successfully Received!</h3>
+
+                  <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                    {confirmationTitle}
+                  </h3>
+
                   <p className="text-slate-300 text-sm max-w-lg mx-auto leading-relaxed">
-                    {submissionResult.message}
+                    {confirmationMessage}
                   </p>
                 </div>
 
-                {/* Supabase Notice Box if not saved to Cloud DB directly */}
-                {!submissionResult.savedToSupabase && (
-                  <div className="max-w-md mx-auto p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-left font-mono text-xs space-y-2 text-amber-200">
-                    <div className="flex items-center gap-2 font-bold text-amber-400">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>Notice: Saved to Local Storage Backup</span>
-                    </div>
-                    <p className="text-slate-300 text-[11px] leading-relaxed">
-                      This submission was saved locally because Supabase returned: <code className="bg-slate-950 px-1 py-0.5 rounded text-amber-300">{submissionResult.supabaseError || 'Permission denied or invalid key'}</code>
-                    </p>
-                    {onOpenSupabaseModal && (
-                      <button
-                        type="button"
-                        onClick={onOpenSupabaseModal}
-                        className="mt-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] font-sans transition-colors flex items-center gap-1.5"
-                      >
-                        <Server className="w-3.5 h-3.5" />
-                        Fix Connection & Sync to Supabase
-                      </button>
-                    )}
-                  </div>
-                )}
-
                 {/* Submitted Summary Box */}
-                {submissionResult.data && (
-                  <div className="max-w-md mx-auto p-5 rounded-2xl bg-slate-950 border border-slate-800 text-left font-mono text-xs space-y-2 text-slate-300">
-                    <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                      <span className="text-slate-400 font-bold">Submission Copy</span>
-                      <button
-                        type="button"
-                        onClick={handleCopySummary}
-                        className="text-blue-400 hover:text-white flex items-center gap-1"
-                      >
-                        {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                        Copy
-                      </button>
-                    </div>
-                    <div><span className="text-slate-500">Name:</span> {submissionResult.data.name}</div>
-                    <div><span className="text-slate-500">Email:</span> {submissionResult.data.email}</div>
-                    <div><span className="text-slate-500">Type:</span> {submissionResult.data.projectType}</div>
-                    <div><span className="text-slate-500">Budget:</span> <strong className="text-emerald-400">{submissionResult.data.budget}</strong></div>
-                    <div><span className="text-slate-500">Timeline:</span> {submissionResult.data.timeline}</div>
+                <div className="max-w-md mx-auto p-5 rounded-2xl bg-slate-950 border border-slate-800 text-left font-mono text-xs space-y-2 text-slate-300">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <span className="text-slate-400 font-bold">Submission Details Copy</span>
+                    <button
+                      type="button"
+                      onClick={handleCopySummary}
+                      className="text-blue-400 hover:text-white flex items-center gap-1"
+                    >
+                      {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      Copy
+                    </button>
                   </div>
-                )}
+                  <div><span className="text-slate-500">Name:</span> {submissionResult?.data?.name || 'Jane Doe'}</div>
+                  <div><span className="text-slate-500">Email:</span> {submissionResult?.data?.email || 'jane@example.com'}</div>
+                  <div><span className="text-slate-500">Type:</span> {submissionResult?.data?.projectType || 'Full-Stack Web App'}</div>
+                  <div><span className="text-slate-500">Budget:</span> <strong className="text-emerald-400">{submissionResult?.data?.budget || '$15,000 - $30,000'}</strong></div>
+                  <div><span className="text-slate-500">Timeline:</span> {submissionResult?.data?.timeline || '1 - 2 Months'}</div>
+                </div>
 
                 <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <button
                     type="button"
                     onClick={() => {
                       setSubmissionResult(null);
+                      setPreviewConfirmationMode(false);
                       setCurrentStep(1);
                     }}
                     className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
