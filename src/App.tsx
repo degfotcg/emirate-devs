@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { TechStackGrid } from './components/TechStackGrid';
@@ -83,6 +84,7 @@ export default function App() {
           isOpen={supabaseOpen}
           onClose={() => setSupabaseOpen(false)}
         />
+        <Analytics />
       </>
     );
   }
@@ -154,6 +156,7 @@ export default function App() {
         onClose={() => setSupabaseOpen(false)}
       />
 
+      <Analytics />
     </div>
   );
 }
